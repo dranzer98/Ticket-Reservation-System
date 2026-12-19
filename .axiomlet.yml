@@ -1,0 +1,46 @@
+# Conservative built-in policy for this ticket reservation site.
+# Built-in rules only. No baseline, packs, or plugins.
+#
+# Languages present: PHP, HTML, CSS, SQL, JavaScript, YAML, Markdown,
+# and images. Axiomlet 0.4.3 import analyzers cover JavaScript (.js) but
+# not PHP, HTML, CSS, SQL, or static assets. PHP include and require
+# edges are not import-analyzed. architecture-boundaries is omitted:
+# there are no JavaScript module layers, and PHP, HTML, and CSS
+# references are not import edges. required-tests is omitted: this tree
+# has no test files, so that rule would fail the current sources.
+version: 1
+
+rules:
+  # Current JavaScript is hotel/function.js and hotel/js/bootstrap.min.js
+  # with no module imports, so the graph has no cycles. The rule still
+  # applies if later .js modules appear.
+  no-circular-dependencies:
+    severity: error
+    options:
+      ignoreTypeOnly: true
+
+  # Current .js files import nothing. These packages are absent from the
+  # tree as module imports. Literal names also match subpath imports.
+  no-forbidden-imports:
+    severity: error
+    options:
+      forbidden:
+        - lodash
+        - jquery
+        - firebase
+        - "@sentry/browser"
+        - mixpanel-browser
+        - posthog-js
+        - express
+
+  # Warn when database dumps, connection helpers, or Pages config change.
+  # Warning severity keeps later content edits from failing the check.
+  protected-paths:
+    severity: warning
+    options:
+      paths:
+        - "**/Database/*.sql"
+        - "**/connection.php"
+        - train/rpm/db.php
+        - tourist_guide/includes/*.php
+        - _config.yml
